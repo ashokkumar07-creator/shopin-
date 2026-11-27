@@ -264,15 +264,80 @@
 </section>
 
 <!-- CUSTOMER ACCOUNT -->
-<section class="section customer-account" id="customer"><div class="container"><div class="admin-card customer-card"><div id="customerSignedOut"><h2>Customer Login</h2><p class="sub">Sign in with your name and mobile number. This browser remembers you until you sign out.</p><form id="customerLoginForm"><div class="field"><label for="customerName">Name</label><input id="customerName" required></div><div class="field"><label for="customerPhone">Mobile Number</label><input id="customerPhone" type="tel" inputmode="numeric" required></div><button class="btn btn-primary" type="submit">Sign In</button></form></div><div id="customerSignedIn" class="hidden"><h2 id="customerWelcome">Welcome</h2><p class="sub" id="customerPhoneDisplay"></p><div class="customer-order-history"><h3><h3>Recent Orders</h3>
-<p class="recent-orders-note">
-  Showing your latest 2 orders
-</p>
-<div id="customerOrders"></div>
+<section class="section customer-account" id="customer">
+  <div class="container">
+    <div class="admin-card customer-card">
 
-<a href="order-history.html" class="view-all-orders">
-  View All Orders →
-</a><div id="customerOrders"></div></div><button class="btn btn-outline" id="customerSignOut">Sign Out</button></div></div></div></section>
+      <div id="customerSignedOut">
+
+        <h2>Customer Login</h2>
+
+        <p class="sub">
+          Sign in with your name and mobile number.
+          This browser remembers you until you sign out.
+        </p>
+
+        <form id="customerLoginForm">
+
+          <div class="field">
+            <label for="customerName">Name</label>
+            <input id="customerName" required>
+          </div>
+
+          <div class="field">
+            <label for="customerPhone">Mobile Number</label>
+
+            <input
+              type="tel"
+              id="customerPhone"
+              name="phone"
+              placeholder="Enter 10 digit mobile number"
+              maxlength="10"
+              inputmode="numeric"
+              pattern="[6-9][0-9]{9}"
+              required
+            />
+
+            <small id="phoneError" style="color:red;"></small>
+          </div>
+
+          <button class="btn btn-primary" type="submit">
+            Sign In
+          </button>
+
+        </form>
+      </div>
+
+      <div id="customerSignedIn" class="hidden">
+
+        <h2 id="customerWelcome">Welcome</h2>
+        <p class="sub" id="customerPhoneDisplay"></p>
+
+        <div class="customer-order-history">
+
+          <h3>Recent Orders</h3>
+
+          <p class="recent-orders-note">
+            Showing your latest 2 orders
+          </p>
+
+          <div id="customerOrders"></div>
+
+          <a href="order-history.html" class="view-all-orders">
+            View All Orders →
+          </a>
+
+        </div>
+
+        <button class="btn btn-outline" id="customerSignOut">
+          Sign Out
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+</section>
 <!-- ============================== ADMIN LOGIN ============================== -->
 
 <!-- ============================== FOOTER ============================== -->
@@ -339,7 +404,34 @@
 
       <button class="btn btn-primary" id="saveConfigBtn" style="width:100%; justify-content:center;">Save Changes</button>
       <p class="save-msg" id="saveMsg">Saved — the customer site now shows the updated status.</p>
-<div class="menu-price-admin hidden"><h3>Edit Menu Prices</h3><p>Update the customer-facing main dish prices.</p><div id="menuPriceEditor"></div><button class="btn btn-primary" id="saveMenuPrices">Save Menu Prices</button><p class="save-msg" id="menuPriceMsg"></p></div><div class="bill-composer"><h3>Create a Customer Bill</h3><p>Add menu items, enter the customer WhatsApp number, and prepare the bill.</p><label for="billCustomerPhone">Customer mobile / WhatsApp number</label><input id="billCustomerPhone" type="tel" placeholder="+91 98765 43210"><div class="bill-add-row"><label for="billItemSelect">Menu item<select id="billItemSelect"></select></label><label for="billItemQty">Qty<input type="number" id="billItemQty" min="1" value="1"></label><button class="btn btn-outline" id="addBillItem">Add item</button></div><div id="billBuilderItems"></div><label class="package-toggle"><input type="checkbox" id="manualPackToggle"> Add package charge manually: ₹5 per item</label><div class="bill-cost-breakdown"><div><span>Items subtotal</span><strong id="billItemsSubtotal">&#8377;0</strong></div><div><span>Packaging cost</span><strong id="billPackagingTotal">&#8377;0</strong></div><div class="bill-builder-total"><span>Bill total</span><strong id="billBuilderTotal">&#8377;0</strong></div></div><button class="btn btn-primary" id="sendManualBill">Generate bill &amp; open WhatsApp</button><p class="save-msg" id="manualBillMsg">WhatsApp opens the bill. Confirm Send there.</p></div><div class="incoming-orders"><div class="orders-heading"><div><h3>Customer Order Requests</h3><p>Select a pending order to accept it and prepare its bill.</p></div><a class="btn btn-outline accepted-orders-link" href="accepted-orders.html" target="_blank">View accepted orders ↗</a></div><div id="adminOrders"></div><div class="selected-bill hidden" id="selectedBill"><div id="selectedBillCopy"></div><label class="package-toggle"><input type="checkbox" id="orderPackToggle"> Add package charge manually: ₹5 per item</label><button class="btn btn-outline" id="acceptOrder">Accept order</button><button class="btn btn-primary" id="sendOrderBill">Generate bill &amp; open WhatsApp</button><p class="save-msg show" id="orderBillMsg">WhatsApp opens a ready-to-send bill. Confirm Send there.</p></div></div>
+<div class="menu-price-admin hidden"><h3>Edit Menu Prices</h3><p>Update the customer-facing main dish prices.</p><div id="menuPriceEditor"></div><button class="btn btn-primary" id="saveMenuPrices">Save Menu Prices</button><p class="save-msg" id="menuPriceMsg"></p></div><div class="bill-composer"><h3>Create a Customer Bill</h3><p>Add menu items, enter the customer WhatsApp number, and prepare the bill.</p><label for="billCustomerPhone">Customer mobile / WhatsApp number</label>
+  <input
+    type="tel"
+    id="billCustomerPhone"
+    name="phone"
+    placeholder="Enter 10 digit mobile number"
+    maxlength="10"
+    minlength="10"
+    inputmode="numeric"
+    pattern="[6-9][0-9]{9}"
+    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
+    style="
+        display: block;
+        width: 60%;
+        max-width: none;
+        height: 50px;
+        padding: 12px 15px;
+        margin-left: 0;
+        margin-top: 8px;
+        margin-bottom: 12px;
+        border: 1px solid #e5d4c6;
+        border-radius: 12px;
+        box-sizing: border-box;
+        font-size: 16px;
+    "
+    required
+/>  
+  <div class="bill-add-row"><label for="billItemSelect">Menu item<select id="billItemSelect"></select></label><label for="billItemQty">Qty<input type="number" id="billItemQty" min="1" value="1"></label><button class="btn btn-outline" id="addBillItem">Add item</button></div><div id="billBuilderItems"></div><label class="package-toggle"><input type="checkbox" id="manualPackToggle"> Add package charge manually: ₹5 per item</label><div class="bill-cost-breakdown"><div><span>Items subtotal</span><strong id="billItemsSubtotal">&#8377;0</strong></div><div><span>Packaging cost</span><strong id="billPackagingTotal">&#8377;0</strong></div><div class="bill-builder-total"><span>Bill total</span><strong id="billBuilderTotal">&#8377;0</strong></div></div><button class="btn btn-primary" id="sendManualBill">Generate bill &amp; open WhatsApp</button><p class="save-msg" id="manualBillMsg">WhatsApp opens the bill. Confirm Send there.</p></div><div class="incoming-orders"><div class="orders-heading"><div><h3>Customer Order Requests</h3><p>Select a pending order to accept it and prepare its bill.</p></div><a class="btn btn-outline accepted-orders-link" href="accepted-orders.html" target="_blank">View accepted orders ↗</a></div><div id="adminOrders"></div><div class="selected-bill hidden" id="selectedBill"><div id="selectedBillCopy"></div><label class="package-toggle"><input type="checkbox" id="orderPackToggle"> Add package charge manually: ₹5 per item</label><button class="btn btn-outline" id="acceptOrder">Accept order</button><button class="btn btn-primary" id="sendOrderBill">Generate bill &amp; open WhatsApp</button><p class="save-msg show" id="orderBillMsg">WhatsApp opens a ready-to-send bill. Confirm Send there.</p></div></div>
     </div>
 
   </div></details></section>

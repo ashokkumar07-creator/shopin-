@@ -1263,3 +1263,37 @@ button, input, textarea, select { font-family: inherit; font-size: 1rem; }
 .packing-charge strong {
   color: #e65c00;
 }
+/* Customer order message center alignment */
+#customerOrders {
+    text-align: center;
+}
+.send-bill-btn {
+    background: #128c4a;
+    color: white;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.send-bill-btn:hover {
+    background: #075e54;
+}
+
+.accepted-order-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+@media (max-width: 600px) {
+    .send-bill-btn {
+        width: 100%;
+    }
+}
