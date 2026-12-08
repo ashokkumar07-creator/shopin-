@@ -44,6 +44,9 @@
       return;
     }
 
+    // Website link
+    const websiteLink = window.location.origin + '/';
+
     const orderType =
       order.fulfillment === 'takeaway'
         ? 'Takeaway'
@@ -70,8 +73,9 @@
       ? `\nAdditional charges: ${currency(extraCharge)}`
       : '';
 
+    // WhatsApp bill message with website link
     const billMessage =
-      `*PRIYA KAMBU KOOL*\n` +
+      `*🥤 PRIYA KAMBU KOOL*\n` +
       `🧾 *CUSTOMER BILL*\n\n` +
       `Customer: ${order.customer.name}\n` +
       `Order ID: ${order.id}\n` +
@@ -86,7 +90,9 @@
       `${chargeLine}\n\n` +
       `*Total Amount: ${currency(total)}*\n\n` +
       `Thank you for your order! 🙏\n` +
-      `Visit Again!`;
+      `Visit Again!\n\n` +
+      `🌐 *Visit Our Website & Order Again:*\n` +
+      `${websiteLink}`;
 
     const whatsappURL =
       `https://wa.me/91${phone}?text=${
