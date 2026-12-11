@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/reference-theme.css"><link rel="stylesheet" href="css/foodnest-dark.css"><link rel="stylesheet" href="css/review-simple.css"><link rel="stylesheet" href="css/orange-showcase.css"><link rel="stylesheet" href="css/dark-gold-theme.css"><link rel="stylesheet" href="css/bright-orange-layout.css">
 <link rel="stylesheet" href="css/cart-controls.css">
 </head>
-<body>
+<body><script>document.documentElement.style.visibility="hidden";</script>
 
 
 
@@ -35,7 +35,7 @@
       <li><a href="#address" class="nav-link">Address</a></li>
       <li><a href="#customer" class="nav-link customer-login-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg> Login</a></li>
 <li><button class="cart-nav" id="openCart">Cart <span id="cartCount">0</span></button></li>
-<li><a href="#admin" class="nav-link admin-link">Admin Login</a></li>
+<li><a href="admin-login.html" class="nav-link admin-link">Admin Login</a></li>
     </ul>
     <div class="language-control"><button id="languageToggle" class="language-toggle" type="button" aria-label="Switch to Tamil">தமிழ்</button></div>
   <div class="profile-wrapper" id="profileWrapper">
@@ -120,27 +120,37 @@
     </div>
     <div class="menu-grid">
 
-      <article class="food-card main-dish-card" data-id="kambu-kool" data-name="Kambu Kool" data-price="30">
+      <article class="food-card main-dish-card" data-id="kambu-kool" data-name="Kambu Kool" data-price="30" data-large-price="40">
         <div class="thumb"><img src="images\51vRPIws0LL._AC_UF894,1000_QL80_.jpg" alt="Bowl of Kambu Kool pearl millet gruel"></div>
         <div class="body">
           <h3>Kambu Kool</h3>
           <span class="ta-name">கம்பு கூழ் · Pearl Millet Gruel</span>
           <p class="desc">Slow-cooked pearl millet, fermented lightly and served chilled with a dash of buttermilk — a cooling, energy-packed classic from the Tamil countryside.</p>
+          <fieldset class="glass-size-picker">
+            <legend>Select glass size</legend>
+            <label><input type="radio" name="size-kambu-kool" value="regular" checked><span>Regular – <strong data-regular-amount>₹30</strong></span></label>
+            <label><input type="radio" name="size-kambu-kool" value="large"><span>Large – <strong data-large-amount>₹40</strong></span></label>
+          </fieldset>
           <div class="foot">
-            <span class="price-tag">₹30 <span class="unit">/ glass</span></span>
+            <span class="price-tag"><span data-selected-amount>₹30</span> <span class="unit">/ glass</span></span>
             <button class="add-btn" data-order="Kambu Kool">Add to Cart</button>
           </div>
         </div>
       </article>
 
-      <article class="food-card main-dish-card" data-id="butter-milk" data-name="Butter Milk" data-price="30">
+      <article class="food-card main-dish-card" data-id="butter-milk" data-name="Butter Milk" data-price="30" data-large-price="40">
         <div class="thumb"><img src="images\Buttermilk-A-Refreshing-Summer-Drink.jpg" alt="Glass of spiced buttermilk with curry leaves"></div>
         <div class="body">
           <h3>Butter Milk</h3>
           <span class="ta-name">மோர்</span>
           <p class="desc">Freshly churned, lightly spiced buttermilk with curry leaves and ginger — the perfect companion to a hot afternoon or a bowl of kool.</p>
+          <fieldset class="glass-size-picker">
+            <legend>Select glass size</legend>
+            <label><input type="radio" name="size-butter-milk" value="regular" checked><span>Regular – <strong data-regular-amount>₹30</strong></span></label>
+            <label><input type="radio" name="size-butter-milk" value="large"><span>Large – <strong data-large-amount>₹40</strong></span></label>
+          </fieldset>
           <div class="foot">
-            <span class="price-tag">₹30 <span class="unit">/ glass</span></span>
+            <span class="price-tag"><span data-selected-amount>₹30</span> <span class="unit">/ glass</span></span>
             <button class="add-btn" data-order="Butter Milk">Add to Cart</button>
           </div>
         </div>
@@ -237,7 +247,7 @@
         <div class="row">
           <span class="ico">📍</span>
           <div class="val">
-            Pennagaram Main Road,Preumbali Bus Stand<br>
+            Pennagaram Main Road, Perumbalai Bus Stand<br>
             Dharmapuri, Tamil Nadu – 636811
             <div class="lbl">address (placeholder)</div>
           </div>
@@ -342,99 +352,7 @@
 
 <!-- ============================== FOOTER ============================== -->
 <div class="site-bottom">
-<section class="admin-section" id="admin"><details class="admin-tools"><summary>Admin tools</summary>
-  <div class="container">
 
-    <div class="admin-card" id="adminLoginCard">
-      <h2>Admin Login</h2>
-      <p class="sub">Manage shop status and customer order requests.</p>
-      <form id="adminLoginForm">
-        <div class="field">
-          <label for="adminUser">Username</label>
-          <input type="text" id="adminUser" autocomplete="username" required>
-        </div>
-        <div class="field">
-          <label for="adminPass">Password</label>
-          <input type="password" id="adminPass" autocomplete="current-password" required>
-        </div>
-        <p class="admin-error" id="adminError">Incorrect username or password.</p>
-        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Log In</button>
-      </form>
-      
-    </div>
-
-    <div class="dashboard-card hidden" id="adminDashboard">
-      <div class="dashboard-head">
-        <h2 style="margin:0;">Admin Dashboard</h2>
-        <span class="logout-link" id="logoutLink">Log out</span>
-      </div>
-
-      <div class="two-col">
-        <div class="field">
-          <label for="openTimeInput">Opening Time</label>
-          <input type="time" id="openTimeInput">
-        </div>
-        <div class="field">
-          <label for="closeTimeInput">Closing Time</label>
-          <input type="time" id="closeTimeInput">
-        </div>
-      </div>
-
-      <div class="toggle-row">
-        <div>
-          <strong>Use automatic status</strong>
-          <p style="margin:2px 0 0; font-size:0.85rem;">Status follows opening/closing time above.</p>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="autoModeToggle">
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <div class="toggle-row" id="manualRow">
-        <div>
-          <strong>Shop Open</strong>
-          <p style="margin:2px 0 0; font-size:0.85rem;">Manual override when automatic mode is off.</p>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="manualOpenToggle">
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <button class="btn btn-primary" id="saveConfigBtn" style="width:100%; justify-content:center;">Save Changes</button>
-      <p class="save-msg" id="saveMsg">Saved — the customer site now shows the updated status.</p>
-<div class="menu-price-admin hidden"><h3>Edit Menu Prices</h3><p>Update the customer-facing main dish prices.</p><div id="menuPriceEditor"></div><button class="btn btn-primary" id="saveMenuPrices">Save Menu Prices</button><p class="save-msg" id="menuPriceMsg"></p></div><div class="bill-composer"><h3>Create a Customer Bill</h3><p>Add menu items, enter the customer WhatsApp number, and prepare the bill.</p><label for="billCustomerPhone">Customer mobile / WhatsApp number</label>
-  <input
-    type="tel"
-    id="billCustomerPhone"
-    name="phone"
-    placeholder="Enter 10 digit mobile number"
-    maxlength="10"
-    minlength="10"
-    inputmode="numeric"
-    pattern="[6-9][0-9]{9}"
-    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
-    style="
-        display: block;
-        width: 60%;
-        max-width: none;
-        height: 50px;
-        padding: 12px 15px;
-        margin-left: 0;
-        margin-top: 8px;
-        margin-bottom: 12px;
-        border: 1px solid #e5d4c6;
-        border-radius: 12px;
-        box-sizing: border-box;
-        font-size: 16px;
-    "
-    required
-/>  
-  <div class="bill-add-row"><label for="billItemSelect">Menu item<select id="billItemSelect"></select></label><label for="billItemQty">Qty<input type="number" id="billItemQty" min="1" value="1"></label><button class="btn btn-outline" id="addBillItem">Add item</button></div><div id="billBuilderItems"></div><label class="package-toggle"><input type="checkbox" id="manualPackToggle"> Add package charge manually: ₹5 per item</label><div class="bill-cost-breakdown"><div><span>Items subtotal</span><strong id="billItemsSubtotal">&#8377;0</strong></div><div><span>Packaging cost</span><strong id="billPackagingTotal">&#8377;0</strong></div><div class="bill-builder-total"><span>Bill total</span><strong id="billBuilderTotal">&#8377;0</strong></div></div><button class="btn btn-primary" id="sendManualBill">Generate bill &amp; open WhatsApp</button><p class="save-msg" id="manualBillMsg">WhatsApp opens the bill. Confirm Send there.</p></div><div class="incoming-orders"><div class="orders-heading"><div><h3>Customer Order Requests</h3><p>Select a pending order to accept it and prepare its bill.</p></div><a class="btn btn-outline accepted-orders-link" href="accepted-orders.html" target="_blank">View accepted orders ↗</a></div><div id="adminOrders"></div><div class="selected-bill hidden" id="selectedBill"><div id="selectedBillCopy"></div><label class="package-toggle"><input type="checkbox" id="orderPackToggle"> Add package charge manually: ₹5 per item</label><button class="btn btn-outline" id="acceptOrder">Accept order</button><button class="btn btn-primary" id="sendOrderBill">Generate bill &amp; open WhatsApp</button><p class="save-msg show" id="orderBillMsg">WhatsApp opens a ready-to-send bill. Confirm Send there.</p></div></div>
-    </div>
-
-  </div></details></section>
 <footer class="site-footer">
   <div class="container footer-inner">
     <span class="footer-brand">Priya Kambu Kool</span>
@@ -448,7 +366,7 @@
     Takeaway
     <span class="takeaway-extra">(+₹5 per item)</span>
 </label></fieldset><fieldset><legend>Payment option</legend><label><input type="radio" name="payment" value="Cash" checked> Cash</label><label><input type="radio" name="payment" value="UPI"> UPI</label><label><input type="radio" name="payment" value="Card at shop"> Card at shop</label></fieldset><p class="cart-total grand-cart-total"><span>Grand total</span><strong id="grandTotal">₹0</strong></p><button class="btn btn-primary" id="placeOrder" style="width:100%;justify-content:center">Send Order Request</button><p class="sub" id="cartMessage">Your request will appear in the shop admin dashboard.</p></div></aside><div class="cart-scrim" id="cartScrim"></div>
-<script src="js/i18n.js"></script><script src="js/app.js"></script><script src="js/admin-tools.js"></script><script src="js/order-status.js"></script><script src="js/review-ui.js"></script>
+<script src="js/session.js"></script><script src="js/i18n.js"></script><script src="js/app.js"></script><script src="js/admin-tools.js"></script><script src="js/order-status.js"></script><script src="js/review-ui.js"></script>
 <script src="js/profile.js"></script>
 </body>
 </html>

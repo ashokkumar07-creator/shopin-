@@ -10,24 +10,22 @@
   const escapeText = value => {
     const el = document.createElement('span');
     el.textContent = String(value ?? '');
-    return el.innerHTML;
+    return el.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   };
 
-  // Get all menu products
-  const products = () =>
-    [...document.querySelectorAll('.main-dish-card,.free-side')]
-      .map(card => ({
-        id: card.dataset.id,
-        name: card.dataset.name,
-        price: Number(card.dataset.price)
-      }))
-      .filter(item =>
-        item.id &&
-        item.name &&
-        Number.isFinite(item.price)
-      );
+  // The shop cards and manual bill share the same distinct size IDs.
+  const products = () => [...document.querySelectorAll('.main-dish-card,.free-side')]
+    .flatMap(card => {
+      const {id,name,price,largePrice}=card.dataset;
+      if(largePrice!==undefined)return [
+        {id,name:name+' (Regular)',price:Number(price)},
+        {id:id+'-large',name:name+' (Large)',price:Number(largePrice)}
+      ];
+      return [{id,name,price:Number(price)}];
+    }).filter(item=>item.id&&item.name&&Number.isFinite(item.price));
+  const manualBillProducts = products;
+  const paidProducts = () => products().filter(item=>item.price>0);
 
-  // Validate customer mobile number
   function normalizePhone(phone) {
 
     let mobile = String(phone || '').replace(/\D/g, '');
@@ -68,28 +66,18 @@
     return true;
   }
 
-  // Apply updated menu prices
+  // Keep the base product ID stable when updating either size's price.
   const applyPrices = items => {
-
-    items.forEach(item => {
-
-      const card = document.querySelector(
-        `.main-dish-card[data-id="${CSS.escape(item.id)}"]`
-      );
-
-      if (card) {
-
-        card.dataset.price = Number(item.price);
-
-        const tag = card.querySelector('.price-tag');
-
-        if (tag && tag.firstChild) {
-          tag.firstChild.textContent =
-            currency(item.price) + ' ';
-        }
-      }
-    });
-
+    for(const item of items){
+      if(!Number.isFinite(Number(item.price))||Number(item.price)<=0)continue;
+      const large=item.id.endsWith('-large');
+      const baseId=large?item.id.slice(0,-6):item.id;
+      const card=document.querySelector(`.main-dish-card[data-id="${CSS.escape(baseId)}"]`);
+      if(!card)continue;
+      if(large)card.dataset.largePrice=Number(item.price);
+      else card.dataset.price=Number(item.price);
+    }
+    window.refreshGlassSizeCards?.();
     fillBillItems();
     renderPriceFields();
   };
@@ -126,12 +114,7 @@
 
     if (!host) return;
 
-    host.innerHTML = products()
-      .filter(x =>
-        document.querySelector(
-          `.main-dish-card[data-id="${CSS.escape(x.id)}"]`
-        )
-      )
+    host.innerHTML = paidProducts()
       .map(x => `
 
         <label class="menu-price-row">
@@ -142,7 +125,7 @@
             ₹
             <input
               type="number"
-              min="0"
+              min="1"
               step="1"
               data-price-id="${escapeText(x.id)}"
               value="${x.price}"
@@ -162,7 +145,7 @@
     if (!select) return;
 
     const keep = select.value;
-    const menuItems = products();
+    const menuItems = manualBillProducts();
 
     select.innerHTML = '';
 
@@ -202,12 +185,7 @@
   // Save menu prices
   async function savePrices() {
 
-    const items = products()
-      .filter(x =>
-        document.querySelector(
-          `.main-dish-card[data-id="${CSS.escape(x.id)}"]`
-        )
-      )
+    const items = paidProducts()
       .map(x => ({
         id: x.id,
         name: x.name,
@@ -221,7 +199,7 @@
     const msg = document.getElementById('menuPriceMsg');
 
     if (items.some(x =>
-      !Number.isFinite(x.price) || x.price < 0
+      !Number.isFinite(x.price) || x.price <= 0
     )) {
 
       msg.textContent =
@@ -369,7 +347,7 @@
       const selectedId =
         document.getElementById('billItemSelect').value;
 
-      const product = products().find(
+      const product = manualBillProducts().find(
         x => x.id === selectedId
       );
 

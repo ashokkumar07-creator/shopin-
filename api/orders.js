@@ -1,14 +1,20 @@
+const {session}=require('./_auth');
 
 const { json } = require('./_shared');
 const { sendTelegramOrder } = require('./_telegram');
 
 module.exports = async (req, res) => {
 
+  const admin=session(req,"admin"), user=session(req,"customer");
+  res.setHeader("Cache-Control","no-store");
+  if(!admin&&!user)return res.status(401).json({error:"Sign in required"});
   // GET ALL ORDERS
   if (req.method === 'GET') {
+    const adminScope=req.query?.scope==='admin';
+    if(adminScope?!admin:!user)return res.status(401).json({error:'Sign in required'});
     try {
       const rows = await json(
-        'orders?select=data&order=created_at.asc',
+        'orders?select=data&order=created_at.asc'+(adminScope?'':'&customer_id=eq.'+encodeURIComponent(user.id)),
         { method: 'GET' }
       );
 
@@ -28,7 +34,9 @@ module.exports = async (req, res) => {
   // CREATE NEW ORDER
   if (req.method === 'POST') {
     try {
+      if(!user)return res.status(401).end();
       const order = req.body;
+      if(order){order.customer={id:user.id,name:user.name,phone:user.phone};order.status="New";delete order.billPrepared;delete order.finalTotal;delete order.adminPackage;delete order.acceptedAt;}
 
       // Validate order
       if (
@@ -54,6 +62,7 @@ module.exports = async (req, res) => {
           body: [
             {
               id: order.id,
+              customer_id:user.id,
               data: order
             }
           ]

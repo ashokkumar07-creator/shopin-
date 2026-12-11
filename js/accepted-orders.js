@@ -12,15 +12,12 @@
   const escapeText = value => {
     const node = document.createElement('span');
     node.textContent = String(value ?? '');
-    return node.innerHTML;
+    return node.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   };
 
   // Check admin access
-  function hasAdminAccess() {
-    return Number(
-      localStorage.getItem('pkk_admin_access_until') || 0
-    ) > Date.now();
-  }
+  let adminVerified=false;
+  function hasAdminAccess(){return adminVerified;}
 
   // Send customer bill through WhatsApp
   function sendWhatsAppBill(order) {
@@ -208,50 +205,19 @@
   }
 
   // Refresh orders
-  async function refresh() {
-
-    if (!hasAdminAccess()) {
-      host.innerHTML = '';
-      acceptedOrders = [];
-      return;
-    }
-
-    try {
-
-      const response = await fetch('/api/orders');
-
-      if (response.ok) {
-
-        const orders = await response.json();
-
-        localStorage.setItem(
-          'pkk_orders_v1',
-          JSON.stringify(orders)
-        );
-
-        render(orders);
-        return;
-      }
-
-    } catch {}
-
-    render(
-      JSON.parse(
-        localStorage.getItem('pkk_orders_v1') || '[]'
-      )
-    );
-  }
+  async function refresh(){try{const response=await fetch('/api/orders?scope=admin',{cache:'no-store'});if(response.status===401){adminVerified=false;host.innerHTML='';acceptedOrders=[];location.replace('admin-login.html');return;}if(!response.ok)throw Error();adminVerified=true;render(await response.json());}catch{host.innerHTML='';acceptedOrders=[];message.textContent='Unable to load orders. Refresh to try again.';message.classList.remove('hidden');}}
 
   // Initialize accepted orders page
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
 
+    try{adminVerified=(await fetch('/api/admin-login',{cache:'no-store'})).ok;}catch{}
     if (!hasAdminAccess()) {
 
       message.classList.remove('hidden');
 
       message.innerHTML =
         'Please sign in as admin to view accepted orders. ' +
-        '<a href="index.html#admin">Go to admin login</a>';
+        '<a href="admin-login.html">Go to admin login</a>';
 
       return;
     }
@@ -276,29 +242,5 @@
 
     setInterval(refresh, 5000);
 
-    window.addEventListener('storage', event => {
-
-      if (event.key === 'pkk_orders_v1') {
-
-        render(
-          JSON.parse(event.newValue || '[]')
-        );
-      }
-
-      if (
-        event.key === 'pkk_admin_access_until' &&
-        !hasAdminAccess()
-      ) {
-
-        host.innerHTML = '';
-        acceptedOrders = [];
-
-        message.classList.remove('hidden');
-
-        message.textContent =
-          'Admin signed out. Reopen the admin dashboard to continue.';
-      }
-    });
   });
-
 })();
