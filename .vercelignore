@@ -1,0 +1,11 @@
+server.js
+LOCAL-TEST.md
+AUTH-SETUP.md
+LOGIN-UPGRADE.md
+README.md
+*.sql
+.env*
+node_modules/
+.git/
+data/
+tests/

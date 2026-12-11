@@ -1,0 +1,1 @@
+localStorage.removeItem('pkk_admin_access_until');window.adminMode=true;window.adminOrders=[];window.sessionReady=(async()=>{try{const r=await fetch('/api/admin-login',{cache:'no-store'});if(!r.ok)throw Error();document.body.style.visibility='';return true;}catch{location.replace('admin-login.html');return false;}})();

@@ -25,6 +25,7 @@ module.exports = async (req, res) => {
     }
   }
   if (req.method === 'PUT') {
+    if(!require('./_auth').session(req,'admin'))return res.status(401).end();
     try {
       const body = req.body || {};
       const cfg = {

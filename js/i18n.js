@@ -1,5 +1,6 @@
 (() => {
  const translations={
+ 'Select glass size':'குவளை அளவைத் தேர்ந்தெடுக்கவும்','Regular':'சாதாரணம்','Large':'பெரியது',
  'Language':'மொழி','Choose language':'மொழியைத் தேர்ந்தெடுக்கவும்','Home':'முகப்பு','Main Dish':'முதன்மை உணவு','Siddesh':'துணை உணவுகள்','Reviews':'விமர்சனங்கள்','Address':'முகவரி','My Account':'என் கணக்கு','Cart':'கூடை','Admin Login':'நிர்வாகி உள்நுழைவு','Login':'உள்நுழைவு',
  'Traditional · Healthy · Nutritious':'பாரம்பரியம் · ஆரோக்கியம் · சத்தானது','Priya':'பிரியா','Kambu Kool':'கம்பு கூழ்','A traditional, nutrient-rich drink made from pearl millet (kambu) to keep you cool, healthy and energetic.':'கம்பு எனப்படும் சிறுதானியத்தால் தயாரிக்கப்படும் பாரம்பரியமான, சத்தான பானம். உடலைக் குளிர்ச்சியாகவும் ஆரோக்கியமாகவும் வைத்திருக்கும்.','🛒 Order Now':'🛒 இப்போதே ஆர்டர் செய்யுங்கள்','Order Now':'இப்போதே ஆர்டர் செய்யுங்கள்','🍽 View Menu':'🍽 உணவுப் பட்டியல்','View Menu':'உணவுப் பட்டியல்',
  'Checking status…':'கடை நிலையைச் சரிபார்க்கிறது…','Loading today\'s serving hours':'இன்றைய கடை நேரம் ஏற்றப்படுகிறது','Shop Open':'கடை திறந்துள்ளது','Shop Closed':'கடை மூடப்பட்டுள்ளது','Fresh food is being served right now.':'புதிய உணவு இப்போது கிடைக்கிறது.','Shop is currently closed.':'கடை தற்போது மூடப்பட்டுள்ளது.','Hours:':'நேரம்:','Hours':'நேரம்',

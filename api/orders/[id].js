@@ -1,6 +1,8 @@
+const {session}=require('../_auth');
 const { json } = require('../_shared');
 
 module.exports = async (req, res) => {
+  if(!session(req,'admin'))return res.status(401).end();
   if (req.method !== 'PATCH') { res.setHeader('Allow', 'PATCH'); return res.status(405).json({ error: 'Method not allowed' }); }
   try {
     const id = String(req.query.id || '');

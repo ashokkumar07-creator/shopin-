@@ -1,56 +1,38 @@
-const http = require('node:http');
-const fs = require('node:fs');
-const path = require('node:path');
-const root = __dirname;
-const dataDir = path.join(root, 'data');
-const ordersFile = path.join(dataDir, 'orders.json');
-const reviewsFile = path.join(dataDir, 'reviews.json');
-const menuFile = path.join(dataDir, 'menu.json');
-const port = Number(process.env.PORT || 4173);
-const mime = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.avif':'image/avif','.svg':'image/svg+xml'};
-fs.mkdirSync(dataDir, { recursive: true });
-if (!fs.existsSync(ordersFile)) fs.writeFileSync(ordersFile, '[]', 'utf8');
-if (!fs.existsSync(menuFile)) fs.writeFileSync(menuFile, JSON.stringify([{id:'kambu-kool',name:'Kambu Kool',price:30},{id:'butter-milk',name:'Butter Milk',price:30}], null, 2), 'utf8');
-if (!fs.existsSync(reviewsFile)) fs.writeFileSync(reviewsFile, JSON.stringify([{name:'Kaviya S.',rating:5,text:'Best kambu kool — cool, tangy, and just like home.',date:'2026-08-02'},{name:'Suresh M.',rating:4,text:'The buttermilk is fresh and perfectly spiced.',date:'2026-08-14'},{name:'Anushiya S.',rating:5,text:'The sides pair perfectly with the traditional kool.',date:'2026-08-29'}], null, 2), 'utf8');
-function readOrders() { try { return JSON.parse(fs.readFileSync(ordersFile, 'utf8')); } catch { return []; } }
-function saveOrders(items) { fs.writeFileSync(ordersFile, JSON.stringify(items, null, 2), 'utf8'); }
-function readReviews() { try { return JSON.parse(fs.readFileSync(reviewsFile, 'utf8')); } catch { return []; } }
-function saveReviews(items) { fs.writeFileSync(reviewsFile, JSON.stringify(items, null, 2), 'utf8'); }
-function readMenu() { try { return JSON.parse(fs.readFileSync(menuFile, 'utf8')); } catch { return []; } }
-function saveMenu(items) { fs.writeFileSync(menuFile, JSON.stringify(items, null, 2), 'utf8'); }
-function json(res, status, value) { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(value)); }
-function body(req) { return new Promise((resolve, reject) => { let raw = ''; req.on('data', chunk => { raw += chunk; if (raw.length > 1024 * 1024) { reject(new Error('Request too large')); req.destroy(); } }); req.on('end', () => { try { resolve(JSON.parse(raw || '{}')); } catch { reject(new Error('Invalid JSON')); } }); req.on('error', reject); }); }
-const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  if (url.pathname === '/api/menu' && req.method === 'GET') return json(res, 200, readMenu());
-  if (url.pathname === '/api/menu' && req.method === 'PUT') {
-    try { const payload = await body(req); if (!Array.isArray(payload.items) || payload.items.some(item => !item.id || !Number.isFinite(Number(item.price)) || Number(item.price) < 0 || Number(item.price) > 100000)) return json(res, 400, {error:'Invalid menu prices'}); const items = payload.items.map(item => ({id:String(item.id),name:String(item.name || '').slice(0, 80),price:Math.round(Number(item.price))})); saveMenu(items); return json(res, 200, items); }
-    catch (error) { return json(res, 400, {error:error.message}); }
-  }
-  if (url.pathname === '/api/orders' && req.method === 'GET') return json(res, 200, readOrders());
-  if (url.pathname === '/api/reviews' && req.method === 'GET') return json(res, 200, readReviews());
-  if (url.pathname === '/api/reviews' && req.method === 'POST') {
-    try { const review = await body(req); const rating = Number(review.rating); if (!review.name || !review.text || rating < 1 || rating > 5) return json(res, 400, {error:'Incomplete review'}); review.rating = rating; review.name = String(review.name).slice(0, 80); review.text = String(review.text).slice(0, 1200); review.date = typeof review.date === 'string' ? review.date.slice(0, 10) : new Date().toISOString().slice(0, 10); const items = readReviews(); items.push(review); saveReviews(items); return json(res, 201, review); }
-    catch (error) { return json(res, 400, {error:error.message}); }
-  }
-  if (url.pathname === '/api/orders' && req.method === 'POST') {
-    try { const order = await body(req); if (!order.id || !order.customer?.name || !order.customer?.phone || !Array.isArray(order.items) || !order.items.length) return json(res, 400, {error:'Incomplete order'}); const items = readOrders(); if (!items.some(item => item.id === order.id)) items.push(order); saveOrders(items); return json(res, 201, order); }
-    catch (error) { return json(res, 400, {error:error.message}); }
-  }
-  const match = url.pathname.match(/^\/api\/orders\/([^/]+)$/);
-  if (match && req.method === 'PATCH') {
-    try { const patch = await body(req), items = readOrders(), order = items.find(item => item.id === decodeURIComponent(match[1])); if (!order) return json(res, 404, {error:'Order not found'}); if (typeof patch.status === 'string') order.status = patch.status.slice(0, 40); if (typeof patch.billPrepared === 'boolean') order.billPrepared = patch.billPrepared; if (typeof patch.acceptedAt === 'string') order.acceptedAt = patch.acceptedAt; if (Object.prototype.hasOwnProperty.call(patch, 'adminPackage')) order.adminPackage = Number(patch.adminPackage) || 0; if (Object.prototype.hasOwnProperty.call(patch, 'finalTotal')) order.finalTotal = Number(patch.finalTotal) || 0; saveOrders(items); return json(res, 200, order); }
-    catch (error) { return json(res, 400, {error:error.message}); }
-  }
-  if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, {error:'Method not allowed'});
-  let requested = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
-  let file = path.resolve(root, '.' + requested);
-  if (!file.startsWith(root + path.sep) && file !== path.join(root, 'index.html')) return json(res, 403, {error:'Forbidden'});
-  fs.stat(file, (error, stat) => {
-    if (error || !stat.isFile()) { res.writeHead(404, {'Content-Type':'text/plain; charset=utf-8'}); return res.end('Not found'); }
-    res.writeHead(200, {'Content-Type':mime[path.extname(file).toLowerCase()] || 'application/octet-stream'});
-    if (req.method === 'HEAD') return res.end();
-    fs.createReadStream(file).pipe(res);
-  });
-});
-server.listen(port, '0.0.0.0', () => console.log(`Priya Kambu Kool is running at http://localhost:${port}`));
+// LOCAL TEST ONLY. This file is excluded from Vercel deployment.
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const port=4173, host='127.0.0.1', origins=['http://localhost:4173','http://127.0.0.1:4173'];
+const codes=new Map(),sessions=new Map(),customers=new Map(),orders=new Map();
+const adminPassword=process.env.LOCAL_ADMIN_PASSWORD||crypto.randomBytes(12).toString('hex');
+let config={openTime:'07:00',closeTime:'15:30',autoMode:false,manualOpen:true};
+let menu=JSON.parse(fs.readFileSync(path.join(__dirname,'data/menu.json'))),reviews=JSON.parse(fs.readFileSync(path.join(__dirname,'data/reviews.json')));
+function send(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));}
+function session(req,role){const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('pkk_'+role+'='))?.split('=')[1];const s=sessions.get(token);return s?.role===role&&s.exp>Date.now()?s:null;}
+function cookie(req,res,role,user,age){const old=session(req,role);if(old)sessions.delete(old.token);const token=crypto.randomBytes(32).toString('hex');if(age)sessions.set(token,{role,user,token,exp:Date.now()+age*1000});res.setHeader('Set-Cookie',`pkk_${role}=${age?token:''}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}`);}
+async function body(req){let s='';for await(const c of req){s+=c;if(s.length>100000)throw Error('Request too large');}return s?JSON.parse(s):{};}
+const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.avif':'image/avif','.webp':'image/webp','.svg':'image/svg+xml'};
+http.createServer(async(req,res)=>{try{
+ if(!['localhost:4173','127.0.0.1:4173'].includes(req.headers.host)||(req.headers.origin&&!origins.includes(req.headers.origin)))return send(res,403,{error:'Local testing only'});
+ const url=new URL(req.url,origins[0]),p=decodeURIComponent(url.pathname),m=req.method,user=session(req,'customer')?.user,admin=!!session(req,'admin');
+ if(p==='/api/customer-auth'){
+  if(m==='GET')return send(res,user?200:401,user||{error:'Sign in required'});
+  if(m!=='POST')return send(res,405,{error:'Method not allowed'});
+  const {action,name,phone,otp,email:rawEmail}=await body(req);
+  const email=typeof rawEmail==='string'?rawEmail.trim().toLowerCase():'';
+  if(action==='logout'){cookie(req,res,'customer',{},0);return send(res,200,{ok:true});}
+  if(typeof name!=='string'||!name.trim()||name.length>100||typeof phone!=='string'||!/^[6-9]\d{9}$/.test(phone)||email.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||email.split('@').length!==2)return send(res,400,{error:'Enter a valid name, mobile number and email address'});
+  if(action==='send'){const prev=codes.get(email);if(prev&&Date.now()-prev.created<30000)return send(res,429,{error:'Wait 30 seconds before resending'});const code=String(crypto.randomInt(100000,1000000));codes.set(email,{code,created:Date.now(),expires:Date.now()+300000,attempts:0});console.log('\n[LOCAL TEST ONLY] OTP: '+code+' (expires in 5 minutes)\n');return send(res,200,{ok:true,localTest:true});}
+  if(action!=='verify')return send(res,400,{error:'Unknown action'});
+  const c=codes.get(email);if(!c||c.expires<=Date.now()||c.attempts>=5){codes.delete(email);return send(res,400,{error:'OTP expired or attempts exceeded. Request a new OTP.'});}c.attempts++;if(typeof otp!=='string'||c.code!==otp)return send(res,400,{error:'Incorrect OTP'});
+  codes.delete(email);const prior=customers.get(email),u={id:prior?.id||crypto.randomUUID(),name:name.trim(),phone,email};customers.set(email,{...u,created_at:prior?.created_at||new Date().toISOString(),last_login:new Date().toISOString()});cookie(req,res,'customer',u,90*86400);return send(res,200,u);
+ }
+ if(p==='/api/admin-login'){if(m==='GET')return send(res,admin?200:401,{ok:admin});if(m!=='POST')return send(res,405,{error:'Method not allowed'});const b=await body(req);if(b.action==='logout'){cookie(req,res,'admin',{},0);return send(res,200,{ok:true});}if(b.username!=='localadmin'||b.password!==adminPassword)return send(res,401,{error:'Invalid local admin credentials'});cookie(req,res,'admin',{},3600);return send(res,200,{ok:true});}
+ if(p==='/api/customers')return admin&&m==='GET'?send(res,200,[...customers.values()].map(c=>({...c,orders:[...orders.values()].filter(o=>o.customer.id===c.id)}))):send(res,admin?405:401,{error:'Admin access required'});
+ if(p==='/api/orders'){if(!user&&!admin)return send(res,401,{error:'Sign in required'});if(m==='GET'){const adminScope=url.searchParams.get('scope')==='admin';if(adminScope?!admin:!user)return send(res,401,{error:'Sign in required'});return send(res,200,[...orders.values()].filter(o=>adminScope||o.customer.id===user.id));}if(m==='POST'&&user){const b=await body(req);if(!b.id||!Array.isArray(b.items)||!b.items.length)return send(res,400,{error:'Incomplete order'});if(orders.has(b.id))return send(res,409,{error:'Duplicate order'});const o={...b,customer:user,status:'New'};orders.set(o.id,o);return send(res,201,o);}return send(res,405,{error:'Method not allowed'});}
+ if(p.startsWith('/api/orders/')){const id=p.slice(12),o=orders.get(id);if(!admin)return send(res,401,{error:'Admin access required'});if(!o)return send(res,404,{error:'Order not found'});if(m==='DELETE'){orders.delete(id);return send(res,200,{ok:true});}if(m==='PATCH'){const b=await body(req),updated={...o,...b,id:o.id,customer:o.customer};orders.set(id,updated);return send(res,200,updated);}return send(res,405,{error:'Method not allowed'});}
+ if(p==='/api/config'||p==='/api/menu'){const c=p.endsWith('config');if(m==='GET')return send(res,200,c?config:menu);if(m==='PUT'&&admin){const b=await body(req);if(c)config=b;else menu=b;return send(res,200,b);}return send(res,405,{error:'Method not allowed'});}
+ if(p==='/api/reviews'){if(m==='GET')return send(res,200,reviews);if(m==='POST'&&user){reviews.push({...await body(req),name:user.name});return send(res,201,{ok:true});}return send(res,405,{error:'Method not allowed'});}
+ if(p.startsWith('/api/')||!['GET','HEAD'].includes(m))return send(res,404,{error:'Not found'});
+ const file=p==='/'?'index.html':p.slice(1),target=path.resolve(__dirname,file),allowed=/^(index|login|admin-login|admin-dashboard|accepted-orders|order-history|customer-details)\.html$/.test(file)||/^(css|js|images)\//.test(file);
+ if(!allowed||file.split('/').some(x=>x==='..'||x.startsWith('.'))||!target.startsWith(__dirname+path.sep)||!mime[path.extname(target)]||!fs.existsSync(target)||!fs.statSync(target).isFile())return send(res,404,{error:'Not found'});
+ res.writeHead(200,{'Content-Type':mime[path.extname(target)],'Cache-Control':'no-store'});if(m==='HEAD')return res.end();fs.createReadStream(target).pipe(res);
+ }catch(e){console.error('[LOCAL TEST]',e.message);if(!res.headersSent)send(res,400,{error:'Invalid local request'});else res.end();}}).listen(port,host,()=>console.log('LOCAL TEST ONLY: http://localhost:4173\nNo email, SMS, Supabase or Telegram calls. Data resets on restart.\nAdmin username: localadmin\nAdmin password: '+adminPassword));

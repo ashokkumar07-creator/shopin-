@@ -1,0 +1,2 @@
+const {session,json}=require('./_auth');
+module.exports=async(req,res)=>{res.setHeader('Cache-Control','no-store');if(!session(req,'admin'))return res.status(401).end();if(req.method!=='GET')return res.status(405).end();try{const customers=await json('customers?select=*&order=last_login.desc');const orders=await json('orders?select=data,customer_id');return res.json(customers.map(c=>({...c,orders:orders.filter(o=>o.customer_id===c.id).map(o=>o.data)})));}catch{return res.status(500).json({error:'Unable to load customers'});}};

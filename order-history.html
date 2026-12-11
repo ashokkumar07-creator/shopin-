@@ -160,7 +160,7 @@
   <div id="ordersContainer"></div>
 </main>
 
-<script>
+<script src="js/session.js"></script><script>
   const container =
     document.getElementById("ordersContainer");
 
@@ -195,7 +195,7 @@
       container.innerHTML = `
         <div class="empty">
           <h2>Sign In Required</h2>
-          <p>Sign in to view orders saved on this device.</p>
+          <p>Sign in to view orders linked to your account.</p>
           <a class="back" href="index.html#customer">
             Go to Customer Login
           </a>
@@ -210,14 +210,8 @@
     const allOrders =
       readJSON("pkk_orders_v1", []);
 
-    const phone = String(customer.phone || "")
-      .replace(/\D/g, "").slice(-10);
-
     const orders = (Array.isArray(allOrders) ? allOrders : [])
-      .filter(order =>
-        String(order.customer?.phone || "")
-          .replace(/\D/g, "").slice(-10) === phone
-      )
+      .filter(order => order.customer?.id === customer.id)
       .sort((a, b) =>
         new Date(b.createdAt) - new Date(a.createdAt)
       );
@@ -226,7 +220,7 @@
       container.innerHTML = `
         <div class="empty">
           <h2>No Orders Yet</h2>
-          <p>Your previous orders on this device
+          <p>Your previous orders
              will appear here.</p>
           <a href="index.html#main-dish" class="back">
             Explore Menu
@@ -324,7 +318,7 @@ const packingHTML = packingCharge > 0
     }).join("");
   }
 
-  renderOrders();
+  window.sessionReady.then(async ok=>{if(!ok)return;const r=await fetch("/api/orders");if(r.ok){localStorage.setItem("pkk_orders_v1",JSON.stringify(await r.json()));renderOrders();}});
 </script>
 
 </body>

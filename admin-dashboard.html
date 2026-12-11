@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Priya Kambu Kool</title>
+<meta name="description" content="Priya Kambu Kool — traditional pearl millet kool, buttermilk and siddesh sides, served fresh every day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Karla:wght@400;500;700&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/reference-theme.css"><link rel="stylesheet" href="css/foodnest-dark.css"><link rel="stylesheet" href="css/review-simple.css"><link rel="stylesheet" href="css/orange-showcase.css"><link rel="stylesheet" href="css/dark-gold-theme.css"><link rel="stylesheet" href="css/bright-orange-layout.css">
+<link rel="stylesheet" href="css/cart-controls.css">
+<link rel="stylesheet" href="css/auth-upgrade.css"><style>
+.admin-page .package-toggle.package-toggle-inline {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  flex-wrap: wrap;
+  gap: 10px !important;
+  cursor: pointer;
+}
+.admin-page .package-toggle.package-toggle-inline input[type="checkbox"] {
+  appearance: auto !important;
+  position: static !important;
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  accent-color: #f77708;
+  cursor: pointer;
+}
+
+.admin-page .timing-settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.admin-page .dashboard-head {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.admin-page #timingSettingsBtn {
+  color: #9a4515;
+  background: #fff7ed;
+  border: 1px solid #e4c9ab;
+  white-space: nowrap;
+}
+.admin-page #timingSettingsBtn[aria-expanded="true"] {
+  background: #fbe6cf;
+}
+.admin-page #timingSettingsPanel[hidden] {
+  display: none !important;
+}
+.admin-page #timingSettingsPanel {
+  margin-top: 12px;
+  margin-bottom: 16px;
+}
+</style>
+</head><body class="admin-page" style="visibility:hidden"><header class="auth-top"><a href="index.html"><img src="images/brand-logo.png" alt=""> Priya Kambu Kool</a></header><main class="admin-main"><section class="admin-section" id="admin"><div class="admin-tools">
+  <div class="container">
+
+    
+
+    <div class="dashboard-card" id="adminDashboard">
+      <div class="dashboard-head">
+        <div class="timing-settings-actions">
+          <h2 style="margin:0;">Admin Dashboard</h2>
+          <button class="btn btn-outline" id="timingSettingsBtn" type="button" aria-controls="timingSettingsPanel" aria-expanded="false">Timing Settings <span aria-hidden="true" id="timingSettingsArrow">▾</span></button>
+        </div>
+        <button class="btn btn-outline" id="logoutLink" type="button">Log out</button>
+      </div>
+
+      <section id="timingSettingsPanel" aria-label="Shop timing settings" hidden>
+      <div class="two-col">
+        <div class="field">
+          <label for="openTimeInput">Opening Time</label>
+          <input type="time" id="openTimeInput">
+        </div>
+        <div class="field">
+          <label for="closeTimeInput">Closing Time</label>
+          <input type="time" id="closeTimeInput">
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <strong>Use automatic status</strong>
+          <p style="margin:2px 0 0; font-size:0.85rem;">Status follows opening/closing time above.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="autoModeToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row" id="manualRow">
+        <div>
+          <strong>Shop Open</strong>
+          <p style="margin:2px 0 0; font-size:0.85rem;">Manual override when automatic mode is off.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="manualOpenToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button class="btn btn-primary" id="saveConfigBtn" style="width:100%; justify-content:center;">Save Changes</button>
+      <p class="save-msg" id="saveMsg">Saved — the customer site now shows the updated status.</p>
+      </section>
+<div class="menu-price-admin hidden"><h3>Edit Menu Prices</h3><p>Update the customer-facing main dish prices.</p><div id="menuPriceEditor"></div><button class="btn btn-primary" id="saveMenuPrices">Save Menu Prices</button><p class="save-msg" id="menuPriceMsg"></p></div><div class="bill-composer"><h3>Create a Customer Bill</h3><p>Add menu items, enter the customer WhatsApp number, and prepare the bill.</p><label for="billCustomerPhone">Customer mobile / WhatsApp number</label>
+  <input
+    type="tel"
+    id="billCustomerPhone"
+    name="phone"
+    placeholder="Enter 10 digit mobile number"
+    maxlength="10"
+    minlength="10"
+    inputmode="numeric"
+    pattern="[6-9][0-9]{9}"
+    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
+    style="
+        display: block;
+        width: 60%;
+        max-width: none;
+        height: 50px;
+        padding: 12px 15px;
+        margin-left: 0;
+        margin-top: 8px;
+        margin-bottom: 12px;
+        border: 1px solid #e5d4c6;
+        border-radius: 12px;
+        box-sizing: border-box;
+        font-size: 16px;
+    "
+    required
+/>  
+  <div class="bill-add-row"><label for="billItemSelect">Menu item<select id="billItemSelect"></select></label><label for="billItemQty">Qty<input type="number" id="billItemQty" min="1" value="1"></label><button class="btn btn-outline" id="addBillItem">Add item</button></div><div id="billBuilderItems"></div><label class="package-toggle package-toggle-inline" for="manualPackToggle"><span>Add package charge manually: ₹5 per item</span><input type="checkbox" id="manualPackToggle"></label><div class="bill-cost-breakdown"><div><span>Items subtotal</span><strong id="billItemsSubtotal">&#8377;0</strong></div><div><span>Packaging cost</span><strong id="billPackagingTotal">&#8377;0</strong></div><div class="bill-builder-total"><span>Bill total</span><strong id="billBuilderTotal">&#8377;0</strong></div></div><button class="btn btn-primary" id="sendManualBill">Generate bill &amp; open WhatsApp</button><p class="save-msg" id="manualBillMsg">WhatsApp opens the bill. Confirm Send there.</p></div><div class="incoming-orders"><div class="orders-heading"><div><h3>Customer Order Requests</h3><p>Select a pending order to accept it and prepare its bill.</p></div><div class="order-management-links"><a class="btn btn-outline accepted-orders-link" href="accepted-orders.html" target="_blank">View accepted orders ↗</a><a class="btn btn-outline accepted-orders-link" href="customer-details.html">Customer Details ↗</a></div></div><div id="adminOrders"></div><div class="selected-bill hidden" id="selectedBill"><div id="selectedBillCopy"></div><label class="package-toggle package-toggle-inline" for="orderPackToggle"><span>Add package charge manually: ₹5 per item</span><input type="checkbox" id="orderPackToggle"></label><button class="btn btn-outline" id="acceptOrder">Accept order</button><button class="btn btn-primary" id="sendOrderBill">Generate bill &amp; open WhatsApp</button><p class="save-msg show" id="orderBillMsg">WhatsApp opens a ready-to-send bill. Confirm Send there.</p></div></div>
+    </div>
+
+  </div></div></section></main><div hidden><section class="section" id="main-dish">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker tamil">முதன்மை உணவு</span>
+      <h2>Main Dish</h2>
+      <p>Two things, done right, every single day.</p>
+    </div>
+    <div class="menu-grid">
+
+      <article class="food-card main-dish-card" data-id="kambu-kool" data-name="Kambu Kool" data-price="30" data-large-price="40">
+        <div class="thumb"><img src="images\51vRPIws0LL._AC_UF894,1000_QL80_.jpg" alt="Bowl of Kambu Kool pearl millet gruel"></div>
+        <div class="body">
+          <h3>Kambu Kool</h3>
+          <span class="ta-name">கம்பு கூழ் · Pearl Millet Gruel</span>
+          <p class="desc">Slow-cooked pearl millet, fermented lightly and served chilled with a dash of buttermilk — a cooling, energy-packed classic from the Tamil countryside.</p>
+          <div class="foot">
+            <span class="price-tag">₹30 <span class="unit">/ glass</span></span>
+            <button class="add-btn" data-order="Kambu Kool">Add to Cart</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="food-card main-dish-card" data-id="butter-milk" data-name="Butter Milk" data-price="30" data-large-price="40">
+        <div class="thumb"><img src="images\Buttermilk-A-Refreshing-Summer-Drink.jpg" alt="Glass of spiced buttermilk with curry leaves"></div>
+        <div class="body">
+          <h3>Butter Milk</h3>
+          <span class="ta-name">மோர்</span>
+          <p class="desc">Freshly churned, lightly spiced buttermilk with curry leaves and ginger — the perfect companion to a hot afternoon or a bowl of kool.</p>
+          <div class="foot">
+            <span class="price-tag">₹30 <span class="unit">/ glass</span></span>
+            <button class="add-btn" data-order="Butter Milk">Add to Cart</button>
+          </div>
+        </div>
+      </article>
+
+    </div>
+    <div class="go-cart-section">
+      <button type="button" id="goToCartBtn">🛒 Go to Cart <span id="goCartCount">0</span></button>
+    </div>
+  </div>
+</section><section class="section alt" id="siddesh">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker tamil"></span>
+      <h2>Siddesh</h2>
+      <p>Traditional accompaniments to go with your kool — pick your favourite.</p>
+    </div>
+    <div class="siddesh-grid">
+      <div class="side-card free-side" data-id="butter-chilli" data-name="Butter Chilli" data-price="0">
+        <div class="thumb"><img src="images\Screenshot 2026-09-12 213635.png" alt="Butter chilli side dish"></div>
+        <div class="name">Butter Chilli</div>
+        <span class="ta-name">மோர் மிளகாய்</span><strong class="free-label">FREE with main dish</strong><button class="add-btn side-add">Add free side</button>
+      </div>
+      <div class="side-card free-side" data-id="turkey-berry" data-name="Dried Turkey Berry" data-price="0">
+        <div class="thumb"><img src="images\Dried Turkey Berry.jpg" alt="Dried turkey berry, sundakkai vathal"></div>
+        <div class="name">Dried Turkey Berry</div>
+        <span class="ta-name">சுண்டைக்காய் வத்தல்</span><strong class="free-label">FREE with main dish</strong><button class="add-btn side-add">Add free side</button>
+      </div>
+      <div class="side-card free-side" data-id="green-chilli" data-name="Green Chilli" data-price="0">
+        <div class="thumb"><img src="images\Green chilli.jpeg" alt="Fresh green chilli"></div>
+        <div class="name">Green Chilli</div>
+        <span class="ta-name">பச்சை மிளகாய்</span><strong class="free-label">FREE with main dish</strong><button class="add-btn side-add">Add free side</button>
+      </div>
+      <div class="side-card free-side" data-id="mango" data-name="Mango" data-price="0">
+        <div class="thumb"><img src="images\mango.jpeg" alt="Mango pickle"></div>
+        <div class="name">Mango</div>
+        <span class="ta-name">மாங்காய்</span><strong class="free-label">FREE with main dish</strong><button class="add-btn side-add">Add free side</button>
+      </div>
+      <div class="side-card free-side" data-id="onion" data-name="Onion" data-price="0">
+        <div class="thumb"><img src="images\onion.jpg" alt="Sliced onion"></div>
+        <div class="name">Onion</div>
+        <span class="ta-name">வெங்காயம்</span><strong class="free-label">FREE with main dish</strong><button class="add-btn side-add">Add free side</button>
+      </div>
+      <div class="side-card free-side" data-id="lemon-pickle" data-name="Lemon Pickle" data-price="0">
+        <div class="thumb"><img src="images\lemon.avif" alt="Lemon pickle"></div>
+        <div class="name">Lemon Pickle</div>
+        <span class="ta-name">எலுமிச்சை ஊறுகாய்</span><strong class="free-label">FREE with main dish</strong><button class="add-btn side-add">Add free side</button>
+      </div>
+    </div>
+  </div>
+</section></div><script src="js/admin-session.js"></script><script src="js/app.js"></script><script src="js/admin-tools.js"></script><script src="js/order-status.js"></script><script>
+(() => {
+  const button = document.getElementById('timingSettingsBtn');
+  const panel = document.getElementById('timingSettingsPanel');
+  const arrow = document.getElementById('timingSettingsArrow');
+  button.addEventListener('click', () => {
+    const opening = panel.hidden;
+    panel.hidden = !opening;
+    button.setAttribute('aria-expanded', String(opening));
+    arrow.textContent = opening ? '▴' : '▾';
+  });
+})();
+</script></body></html>
