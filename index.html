@@ -276,47 +276,6 @@
 <section class="section customer-account" id="customer">
   <div class="container">
     <div class="admin-card customer-card">
-
-      <div id="customerSignedOut">
-
-        <h2>Customer Login</h2>
-
-        <p class="sub">
-          Sign in with your name and mobile number.
-          This browser remembers you until you sign out.
-        </p>
-
-        <form id="customerLoginForm">
-
-          <div class="field">
-            <label for="customerName">Name</label>
-            <input id="customerName" required>
-          </div>
-
-          <div class="field">
-            <label for="customerPhone">Mobile Number</label>
-
-            <input
-              type="tel"
-              id="customerPhone"
-              name="phone"
-              placeholder="Enter 10 digit mobile number"
-              maxlength="10"
-              inputmode="numeric"
-              pattern="[6-9][0-9]{9}"
-              required
-            />
-
-            <small id="phoneError" style="color:red;"></small>
-          </div>
-
-          <button class="btn btn-primary" type="submit">
-            Sign In
-          </button>
-
-        </form>
-      </div>
-
       <div id="customerSignedIn" class="hidden">
 
         <h2 id="customerWelcome">Welcome</h2>
