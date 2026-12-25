@@ -58,8 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   signIn.addEventListener("click", () => {
     closeProfile();
-    document.getElementById("customer")
-      ?.scrollIntoView({ behavior: "smooth" });
+    window.location.href = "login.html?next=account";
   });
 
  orders.addEventListener("click", () => {

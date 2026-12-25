@@ -27,60 +27,193 @@ window.refreshGlassSizeCards=()=>{
 };
 function renderCardQuantities(items=cart()){
   document.querySelectorAll('.main-dish-card, .free-side').forEach(card=>{
-    const add=card.querySelector('.add-btn');
+    const add=card.querySelector('.add-btn, .side-add');
     if(!add)return;
+
     const qty=items.find(item=>item.id===selectedCardProduct(card).id)?.qty||0;
     let controls=card.querySelector('.card-qty-control');
+
     if(!controls){
       controls=document.createElement('div');
       controls.className='card-qty-control';
       controls.innerHTML='<button type="button" class="qty-minus" aria-label="Decrease quantity">−</button><span class="card-qty-number">0</span><button type="button" class="qty-plus" aria-label="Increase quantity">+</button>';
       add.insertAdjacentElement('afterend',controls);
+
       controls.addEventListener('click',event=>{
         const btn=event.target.closest('button');
         if(!btn)return;
+
         const delta=btn.classList.contains('qty-plus')?1:-1;
         if(delta>0&&card.classList.contains('free-side')&&!cart().some(x=>Number(x.price)>0)){
-          alert('Add a main dish first. Side dishes are free with a main dish.');return;
+          alert('Add a main dish first. Side dishes are free with a main dish.');
+          return;
         }
-        const product=selectedCardProduct(card);changeCart(product.id,product.name,product.price,delta);
+
+        const product=selectedCardProduct(card);
+        changeCart(product.id,product.name,product.price,delta);
       });
     }
-    add.hidden=qty>0;
-    controls.hidden=qty===0;
+
+    // Explicit display control prevents CSS from showing both elements.
+    if(qty>0){
+      add.hidden=true;
+      add.style.setProperty('display','none','important');
+      controls.hidden=false;
+      controls.style.setProperty('display','inline-flex','important');
+    }else{
+      add.hidden=false;
+      add.style.removeProperty('display');
+      controls.hidden=true;
+      controls.style.setProperty('display','none','important');
+    }
+
     controls.querySelector('.card-qty-number').textContent=qty;
   });
 }
-function renderCart(){const items=cart(),n=countItems(items),sum=subtotal(items);document.getElementById('cartCount').textContent=n;document.getElementById('cartItems').innerHTML=items.length?items.map(x=>`<div class="cart-line"><div><strong>${esc(x.name)}</strong><small>${money(x.price)} each${x.price===0?' · free with main dish':''}</small></div><div class="qty-control"><button data-change="-1" data-id="${esc(x.id)}" aria-label="Remove one">−</button><span>${x.qty}</span><button data-change="1" data-id="${esc(x.id)}" aria-label="Add one">+</button></div></div>`).join(''):'<p>Your cart is empty. Add a main dish to begin.</p>';document.getElementById('cartTotal').textContent=money(sum);document.getElementById('grandTotal').textContent=money(sum+packing());document.getElementById('placeOrder').disabled=!items.length;const goCount=document.getElementById('goCartCount');if(goCount)goCount.textContent=n;renderCardQuantities(items)}
+function renderCart() {
+
+    const items = cart();
+    const n = countItems(items);
+    const sum = subtotal(items);
+
+    // Update cart count
+    document.getElementById('cartCount').textContent = n;
+
+    // Display cart items
+    document.getElementById('cartItems').innerHTML =
+        items.length
+        ? items.map(x => `
+            <div class="cart-line">
+
+                <div>
+                    <strong>${esc(x.name)}</strong>
+
+                    <small>
+                        ${money(x.price)} each
+                        ${x.price === 0 ? ' · free with main dish' : ''}
+                    </small>
+                </div>
+
+                <div class="qty-control">
+
+                    <button
+                        data-change="-1"
+                        data-id="${esc(x.id)}"
+                        aria-label="Remove one">
+                        −
+                    </button>
+
+                    <span>${x.qty}</span>
+
+                    <button
+                        data-change="1"
+                        data-id="${esc(x.id)}"
+                        aria-label="Add one">
+                        +
+                    </button>
+
+                </div>
+
+            </div>
+        `).join('')
+        : '<p>Your cart is empty. Add a main dish to begin.</p>';
+
+    // Update subtotal
+    document.getElementById('cartTotal').textContent =
+        money(sum);
+
+    // Update grand total
+    document.getElementById('grandTotal').textContent =
+        money(sum + packing());
+
+    // Enable or disable Send Order Request
+    const placeOrderButton =
+        document.getElementById('placeOrder');
+
+    placeOrderButton.disabled = items.length === 0;
+
+    // Update Go to Cart count
+    const goCount = document.getElementById('goCartCount');
+
+    if (goCount) {
+        goCount.textContent = n;
+    }
+
+    // Update product quantity controls
+    renderCardQuantities(items);
+}
 function wa(phone,message){let digits=String(phone||'').replace(/\D/g,'');if(digits.length===10)digits='91'+digits;if(digits.length<10){alert('Please enter a valid WhatsApp number.');return}window.open('https://wa.me/'+digits+'?text='+encodeURIComponent(message),'_blank','noopener')}
 function initCart(){document.getElementById('goToCartBtn')?.addEventListener('click',openCart);document.getElementById('openCart').addEventListener('click',openCart);document.getElementById('closeCart').addEventListener('click',closeCart);document.getElementById('cartScrim').addEventListener('click',closeCart);document.querySelectorAll('.main-dish-card').forEach(card=>{card.querySelector('.add-btn').addEventListener('click',()=>{const product=selectedCardProduct(card);changeCart(product.id,product.name,product.price)});card.querySelector('.glass-size-picker')?.addEventListener('change',()=>{updateGlassSizeCard(card);renderCardQuantities()});updateGlassSizeCard(card)});document.querySelectorAll('.free-side').forEach(card=>card.querySelector('.side-add').addEventListener('click',()=>{if(!cart().some(x=>Number(x.price)>0)){alert('Add a main dish first. Side dishes are free with a main dish.');return}changeCart(card.dataset.id,card.dataset.name,0)}));document.getElementById('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-change]');if(!b)return;const row=cart().find(x=>x.id===b.dataset.id);if(row)changeCart(row.id,row.name,row.price,Number(b.dataset.change))});document.querySelectorAll('[name="fulfillment"]').forEach(r=>r.addEventListener('change',renderCart));document.getElementById('placeOrder').addEventListener('click',async()=>{const user=customer(),items=cart();if(!user){location.href='login.html?next=checkout';return}if(!items.length)return;const type=orderType(),fee=packing(items,type),order={id:'PK'+Date.now().toString().slice(-8),createdAt:new Date().toISOString(),customer:user,items,subtotal:subtotal(items),fulfillment:type,payment:document.querySelector('[name="payment"]:checked').value,packing:fee,total:subtotal(items)+fee,status:'New'};const btn=document.getElementById('placeOrder'),msg=document.getElementById('cartMessage');btn.disabled=true;msg.textContent='Sending order…';try{const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});if(!r.ok)throw Error();write(STORAGE.cart,[]);renderCart();msg.textContent='Order request sent to the admin dashboard.';await syncOrders();setTimeout(closeCart,1000);}catch{msg.textContent='Unable to confirm your order. Check your order history before trying again.';btn.disabled=false;}})}
 function initCustomer(){
   const accountSection=document.getElementById('customer');
-  const accountLink=document.getElementById('customerAccountLink');
   const dashboard=document.getElementById('customerSignedIn');
+  const profileButton=document.getElementById('profileIcon');
+  const profileMenu=document.getElementById('profileMenu');
+  const profileName=document.getElementById('profileMenuName');
+  const profileAction=document.getElementById('profileMenuAction');
+  const profileSignOut=document.getElementById('profileMenuSignOut');
+
+  function closeProfileMenu(){
+    if(!profileMenu||!profileButton)return;
+    profileMenu.hidden=true;
+    profileButton.setAttribute('aria-expanded','false');
+  }
+
   function show(){
     const user=customer(),signed=!!(user&&user.name&&user.phone);
-    accountSection.classList.toggle('hidden',!signed);
-    dashboard.classList.toggle('hidden',!signed);
-    accountLink.textContent=signed?'My Account':'Sign In';
-    accountLink.href=signed?'#customer':'login.html';
+    if(accountSection)accountSection.classList.toggle('hidden',!signed);
+    if(dashboard)dashboard.classList.toggle('hidden',!signed);
+
+    if(profileName){
+      profileName.textContent=signed?user.name:'';
+      profileName.hidden=!signed;
+    }
+    if(profileAction){
+      profileAction.textContent=signed?'Order History':'Sign In';
+      profileAction.href=signed?'order-history.html':'login.html';
+      profileAction.setAttribute('aria-label',signed?'Open order history':'Sign in');
+    }
+    if(profileSignOut)profileSignOut.hidden=!signed;
+
     if(signed){
-      document.getElementById('customerWelcome').textContent='Welcome, '+user.name;
-      document.getElementById('customerPhoneDisplay').textContent=user.phone;
+      const welcome=document.getElementById('customerWelcome');
+      const phone=document.getElementById('customerPhoneDisplay');
+      if(welcome)welcome.textContent='Welcome, '+user.name;
+      if(phone)phone.textContent=user.phone;
+      window.renderCustomerOrders?.();
     }
   }
+
   show();
-  accountLink.addEventListener('click',event=>{
-    if(!customer()) return;
+
+  profileButton?.addEventListener('click',event=>{
     event.preventDefault();
-    accountSection.scrollIntoView({behavior:'smooth'});
+    event.stopPropagation();
+    const willOpen=!!profileMenu?.hidden;
+    if(profileMenu)profileMenu.hidden=!willOpen;
+    profileButton.setAttribute('aria-expanded',String(willOpen));
   });
-  document.getElementById('customerSignOut').addEventListener('click',async()=>{
-    const r=await fetch('/api/customer-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})});
-    if(!r.ok)return alert('Logout failed');
-    localStorage.removeItem(STORAGE.customer);
-    localStorage.removeItem(STORAGE.orders);
-    location.replace('index.html');
+
+  profileSignOut?.addEventListener('click',()=>{
+    closeProfileMenu();
+    document.getElementById('customerSignOut')?.click();
+  });
+
+  document.addEventListener('click',event=>{
+    if(!event.target.closest('.profile-area'))closeProfileMenu();
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape')closeProfileMenu();
+  });
+
+  document.getElementById('customerSignOut')?.addEventListener('click',async()=>{
+    try{
+      const r=await fetch('/api/customer-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})});
+      if(!r.ok)return alert('Logout failed');
+      localStorage.removeItem(STORAGE.customer);
+      localStorage.removeItem(STORAGE.orders);
+      location.replace('index.html');
+    }catch{return alert('Logout failed. Please try again.');}
   });
   window.addEventListener('storage',show);
 }
@@ -95,4 +228,11 @@ function selectOrder(id){const o=orders().find(x=>x.id===id);if(!o)return;docume
 function sendBill(e){const id=e.currentTarget.dataset.orderId,o=orders().find(x=>x.id===id);if(!o){alert('Select a customer order first.');return}const lines=o.items.map(i=>`${i.name} × ${i.qty} — ${money(i.price*i.qty)}${i.price===0?' (free side)':''}`).join('\n'),message=`Priya Kambu Kool — Order Bill ${o.id}\n\nCustomer: ${o.customer.name}\n${lines}\n\nOrder type: ${o.fulfillment==='takeaway'?'Takeaway':'Dine in / on table'}${o.packing?`\nTakeaway packing: ${money(o.packing)}`:''}\nSubtotal: ${money(o.subtotal)}\nTotal: ${money(o.total)}\nPayment option: ${o.payment}\n\nThank you!`;const all=orders(),index=all.findIndex(x=>x.id===id);if(index>=0){all[index].status='Bill prepared';write(STORAGE.orders,all);fetch('/api/orders/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'Bill prepared'})}).catch(()=>{});renderAdminOrders()}wa(o.customer.phone,message)}
 function initNav(){const btn=document.getElementById('hamburgerBtn'),links=document.getElementById('navLinks');if(btn)btn.addEventListener('click',()=>{const open=links.classList.toggle('open');btn.classList.toggle('open',open)});links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');btn?.classList.remove('open')}))}
 document.addEventListener('DOMContentLoaded',async()=>{if(!await window.sessionReady)return;if(window.adminMode){initAdmin();return;}renderShopStatus();fetch('/api/config').then(async r=>{if(r.ok){saveConfig(await r.json());renderShopStatus()}}).catch(()=>{});initCart();initCustomer();initReviews();initNav();renderCart();const pageParams=new URLSearchParams(location.search);if(pageParams.get('checkout')==='1'&&cart().length)openCart();if(pageParams.get('account')==='1'&&customer())document.getElementById('customer').scrollIntoView({behavior:'smooth'});setInterval(renderShopStatus,60000);syncOrders();syncReviews();setInterval(syncOrders,5000);setInterval(syncReviews,15000);window.addEventListener('storage',e=>{if(e.key===STORAGE.orders)renderAdminOrders();if(e.key===STORAGE.reviews)renderReviews()})});
+document.addEventListener("click", function (event) {
+    const signInButton = event.target.closest("#profileSignIn");
 
+    if (signInButton) {
+        event.preventDefault();
+        window.location.href = "/login.html";
+    }
+});

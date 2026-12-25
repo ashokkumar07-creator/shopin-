@@ -1297,3 +1297,13 @@ button, input, textarea, select { font-family: inherit; font-size: 1rem; }
         width: 100%;
     }
 }
+#profileSignIn {
+    display: block;
+    padding: 15px 20px;
+    background: #fff0e5;
+    color: #c94b20;
+    border-radius: 15px;
+    text-decoration: none;
+    font-weight: 700;
+    cursor: pointer;
+}

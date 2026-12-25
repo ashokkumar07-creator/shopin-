@@ -33,11 +33,44 @@
       <li><a href="#siddesh" class="nav-link">Siddesh</a></li>
       <li><a href="#reviews" class="nav-link">Reviews</a></li>
       <li><a href="#address" class="nav-link">Address</a></li>
-      <li><a href="login.html" id="customerAccountLink" class="nav-link customer-login-icon">Sign In</a></li>
+      
 <li><button class="cart-nav" id="openCart">Cart <span id="cartCount">0</span></button></li>
 <li><a href="admin-login.html" class="nav-link admin-link">Admin Login</a></li>
     </ul>
     <div class="language-control"><button id="languageToggle" class="language-toggle" type="button" aria-label="Switch to Tamil">தமிழ்</button></div>
+  <div class="profile-wrapper" id="profileWrapper">
+
+  <button type="button" id="profileBtn"
+          class="profile-btn"
+          aria-label="Customer profile"
+          aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="25" height="25"
+         fill="none" stroke="currentColor"
+         stroke-width="2">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4 21a8 8 0 0 1 16 0"/>
+    </svg>
+  </button>
+
+  <div class="profile-menu hidden" id="profileMenu">
+    <h3 id="profileName">Welcome, Guest</h3>
+    <p id="profilePhone">Please sign in</p>
+
+  <a href="/login.html" id="profileSignIn" class="profile-signin-btn">
+      Sign In
+</a>
+    <button type="button" id="profileOrders"
+            class="hidden">
+      My Order History
+    </button>
+
+    <button type="button" id="profileSignOut"
+            class="hidden">
+      Sign Out
+    </button>
+  </div>
+
+</div>
   </div>
 </header>
 
@@ -185,7 +218,7 @@
       <div class="rating-summary">
         <div class="rating-score"><p class="big-num" id="avgRating">0.0</p><p class="stars" id="avgStars">☆☆☆☆☆</p><p class="count" id="reviewCount">0 reviews</p></div>
         <hr>
-        <p class="review-login-prompt" id="reviewLoginPrompt">Sign in with your name and mobile number to post a review. <a href="#customer">Sign in</a></p>
+        <p class="review-login-prompt" id="reviewLoginPrompt">Sign in with your name and mobile number to post a review. <a href="login.html?next=reviews">Sign in</a></p>
         <form class="review-form" id="reviewForm">
           <label for="reviewerName">Your name</label><input type="text" id="reviewerName" placeholder="e.g. Kaviya" required>
           <label>Your rating</label><div class="star-picker" id="starPicker" data-rating="0" role="group" aria-label="Choose a rating"><button type="button" data-val="1" aria-label="1 star" aria-pressed="false">★</button><button type="button" data-val="2" aria-label="2 stars" aria-pressed="false">★</button><button type="button" data-val="3" aria-label="3 stars" aria-pressed="false">★</button><button type="button" data-val="4" aria-label="4 stars" aria-pressed="false">★</button><button type="button" data-val="5" aria-label="5 stars" aria-pressed="false">★</button></div><p class="rating-hint" id="ratingHint">Tap a star to rate.</p>
@@ -240,9 +273,49 @@
 </section>
 
 <!-- CUSTOMER ACCOUNT -->
-<section class="section customer-account hidden" id="customer">
+<section class="section customer-account" id="customer">
   <div class="container">
     <div class="admin-card customer-card">
+
+      <div id="customerSignedOut">
+
+        <h2>Customer Login</h2>
+
+        <p class="sub">
+          Sign in with your name and mobile number.
+          This browser remembers you until you sign out.
+        </p>
+
+        <form id="customerLoginForm">
+
+          <div class="field">
+            <label for="customerName">Name</label>
+            <input id="customerName" required>
+          </div>
+
+          <div class="field">
+            <label for="customerPhone">Mobile Number</label>
+
+            <input
+              type="tel"
+              id="customerPhone"
+              name="phone"
+              placeholder="Enter 10 digit mobile number"
+              maxlength="10"
+              inputmode="numeric"
+              pattern="[6-9][0-9]{9}"
+              required
+            />
+
+            <small id="phoneError" style="color:red;"></small>
+          </div>
+
+          <button class="btn btn-primary" type="submit">
+            Sign In
+          </button>
+
+        </form>
+      </div>
 
       <div id="customerSignedIn" class="hidden">
 
@@ -293,5 +366,6 @@
     <span class="takeaway-extra">(+₹5 per item)</span>
 </label></fieldset><fieldset><legend>Payment option</legend><label><input type="radio" name="payment" value="Cash" checked> Cash</label><label><input type="radio" name="payment" value="UPI"> UPI</label><label><input type="radio" name="payment" value="Card at shop"> Card at shop</label></fieldset><p class="cart-total grand-cart-total"><span>Grand total</span><strong id="grandTotal">₹0</strong></p><button class="btn btn-primary" id="placeOrder" style="width:100%;justify-content:center">Send Order Request</button><p class="sub" id="cartMessage">Your request will appear in the shop admin dashboard.</p></div></aside><div class="cart-scrim" id="cartScrim"></div>
 <script src="js/session.js"></script><script src="js/i18n.js"></script><script src="js/app.js"></script><script src="js/admin-tools.js"></script><script src="js/order-status.js"></script><script src="js/review-ui.js"></script>
+<script src="js/profile.js"></script>
 </body>
 </html>
