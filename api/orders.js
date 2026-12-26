@@ -36,7 +36,7 @@ module.exports = async (req, res) => {
     try {
       if(!user)return res.status(401).end();
       const order = req.body;
-      if(order){order.customer={id:user.id,name:user.name,phone:user.phone};order.status="New";delete order.billPrepared;delete order.finalTotal;delete order.adminPackage;delete order.acceptedAt;}
+      if(order){order.customer={id:user.id,name:user.name,phone:user.phone,email:user.email};order.status="New";delete order.billPrepared;delete order.finalTotal;delete order.adminPackage;delete order.acceptedAt;}
 
       // Validate order
       if (
